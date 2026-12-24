@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нотная тетрадь</title>
+<meta name="claude:search" content="Нотная тетрадь: личная библиотека композиций. Можно добавлять фото нот и аудиозаписи, смотреть ноты на весь экран и слушать музыку с замедлением и повтором. Оформлена как нотная бумага.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f6f2fc;--card:#fff;--ink:#24143d;--mut:#6a5a87;--line:#ddd0f0;--acc:#6d35d4;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#150d26;--card:#231739;--ink:#f3edfd;--mut:#b7a9d3;--line:#413061;--acc:#b794ff;--on:#1c0b3a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#150d26;--card:#231739;--ink:#f3edfd;--mut:#b7a9d3;--line:#413061;--acc:#b794ff;--on:#1c0b3a}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1.25rem 1rem 3rem}
+h1,h2,h3{font-family:Lora,Georgia,serif;margin:.2rem 0;overflow-wrap:anywhere}
+h1{font-size:2rem}
+.staff{height:33px;margin:.5rem 0 1rem;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 8px)}
+input,textarea,button,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.65rem .8rem}
+input,textarea{width:100%;margin:.3rem 0}
+button,.btn{cursor:pointer;display:inline-block}
+.main{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.song{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:.9rem .2rem}
+.song b{font:600 1.15rem Lora,Georgia,serif;display:block}
+small,.mut{color:var(--mut)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:.6rem}
+.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:4px;cursor:zoom-in;background:#fff}
+audio{width:100%}
+.item{margin-bottom:1rem}
+label.btn input{position:absolute;opacity:0;width:1px}
+label.btn:focus-within,button:focus-visible{outline:3px solid var(--acc)}
+#view{position:fixed;inset:0;background:#000;display:none;overflow:auto;z-index:5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#view img{display:block;width:100%}
+#view .bar{position:sticky;top:0;left:0;display:flex;gap:.5rem;justify-content:center;padding:.5rem;background:#000c}
+body{padding-bottom:11rem}
+h1{font-size:2.4rem}
+.main,button,.btn{border-radius:999px}
+.song{border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;background:var(--card);padding:.8rem 1rem;margin:.6rem 0}
+#week{background:var(--ink);color:var(--bg);border-radius:20px;padding:1rem;margin-bottom:1rem}
+#week b{font:600 1.6rem Lora,Georgia,serif;display:block}
+.bars{display:flex;gap:.4rem;margin-top:.6rem;text-align:center;font-size:.75rem}
+.bars div{flex:1}
+.bars i{display:flex;align-items:flex-end;height:3.5rem;border-bottom:2px solid}
+.bars s{width:100%;background:var(--acc);border-radius:50% 50% 0 0/8px 8px 0 0}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding:.4rem .6rem calc(.4rem + env(safe-area-inset-bottom,0px));text-align:center}
+#dock .row{justify-content:center;align-items:center;margin:.3rem 0}
+#dock button{padding:.45rem .8rem}
+#dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+#dot.on{background:var(--acc)}
+.staff{height:30px;border-radius:0 0 8px 8px;border:1px solid var(--line);background:linear-gradient(#1b1128,#1b1128) 0 0/0 0,repeating-linear-gradient(90deg,transparent 0 15px,#1b1128 15px 27px,transparent 27px 30px) 0 0/100% 60% no-repeat,repeating-linear-gradient(90deg,#fff 0 20px,#bbb 20px 21px)}
+#app>h1{background:linear-gradient(135deg,#3b1578,#8b3fd9 55%,#e0559b);color:#fff;border-radius:24px 24px 0 0;padding:2rem 1.2rem 1.2rem;margin:0}
+#app>h1+.staff{margin-top:0}
+#week{background:linear-gradient(135deg,#2b1055,#5b2a9d);color:#fff;box-shadow:0 8px 24px #3b157840}
+.bars s{background:#ffd36e}
+.main{background-image:linear-gradient(135deg,#ffffff00,#e0559b55)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.8rem}
+#dock{border-radius:20px 20px 0 0;box-shadow:0 -6px 20px #0002}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&display=swap">
+</head>
+<body>
+<main id="app"></main>
+<div id="view"><div class="bar"></div><img alt="Ноты"></div>
+<div id="dock"><div class="row"><span id="dot"></span><button id="minus" aria-label="Медленнее">−</button><b id="bpm">80 уд/мин</b><button id="plus" aria-label="Быстрее">+</button><button id="met" class="main">Метроном</button></div><div class="row"><b id="clock">00:00</b><button id="go">Начать занятие</button></div></div>
+<script>
+const app=document.getElementById('app'),view=document.getElementById('view');
+let db=null,songs=[],urls=[],query='';
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
+const url=f=>{const u=URL.createObjectURL(f);urls.push(u);return u};
+const clear=()=>{urls.forEach(URL.revokeObjectURL);urls=[];app.replaceChildren();scrollTo(0,0)};
+let warn='';
+function save(s,del){
+  if(!db)return;
+  const fail=()=>alertBar('Не удалось сохранить. Возможно, на устройстве мало места.');
+  try{const t=db.transaction('songs','readwrite');del?t.objectStore('songs').delete(s.id):t.objectStore('songs').put(s);t.onabort=t.onerror=fail}catch(e){fail()}
+}
+function alertBar(t){app.prepend(el('p',{textContent:t,role:'alert'}))}
+
+function home(){
+  clear();
+  const title=el('input',{placeholder:'Название новой композиции'});
+  const add=()=>{if(!title.value.trim()){title.focus();return}const s={id:Date.now(),title:title.value.trim(),author:'',notes:'',photos:[],audio:[]};songs.unshift(s);save(s);open(s)};
+  title.onkeydown=e=>{if(e.key==='Enter')add()};
+  const list=el('div');
+  const draw=()=>{
+    const found=songs.filter(s=>(s.title+s.author).toLowerCase().includes(query.toLowerCase()));
+    list.replaceChildren(...found.map(s=>{const b=btn('',()=>open(s),'song');b.append(el('b',{textContent:s.title}),el('small',{textContent:(s.author?s.author+', ':'')+'фото: '+s.photos.length+', аудио: '+s.audio.length}));return b}));
+    if(!found.length)list.append(el('p',{className:'mut',textContent:songs.length?'Ничего не найдено.':'Пока пусто. Напишите название и нажмите «Добавить».'}));
+  };
+  const search=el('input',{type:'search',placeholder:'Поиск',value:query,oninput:e=>{query=e.target.value;draw()}});
+  app.append(el('h1',{textContent:'Нотная тетрадь'}),el('div',{className:'staff'}),el('div',{id:'week'}),title,el('div',{className:'row'},btn('Добавить',add,'main')),search,list);
+  progress();
+  if(warn)alertBar(warn);
+  draw();
+}
+
+function picker(text,accept,s,key){
+  const i=el('input',{type:'file',accept:accept.startsWith('audio')?'':accept,multiple:true,onchange:async()=>{let bad=false;for(const f of [...i.files]){try{s[key].push(new File([await f.arrayBuffer()],f.name,{type:f.type}))}catch(e){bad=true}}save(s);open(s);if(bad)alertBar('Не удалось прочитать файл. Сначала скачайте его на телефон и выберите из «Загрузок».')}});
+  return el('div',{className:'row'},el('label',{},el('b',{textContent:text}),i));
+}
+function remover(fn){
+  let sure=false;
+  const b=btn('Удалить',()=>{if(sure)fn();else{sure=true;b.textContent='Точно удалить?'}});
+  return b;
+}
+
+function open(s){
+  clear();
+  const field=(k,ph,tag='input')=>el(tag,{value:s[k],placeholder:ph,ariaLabel:ph,onchange:e=>{s[k]=e.target.value.trim()||(k==='title'?s.title:'');e.target.value=s[k];save(s)}});
+  const notes=field('notes','Заметки: тональность, темп, что повторить','textarea');notes.rows=4;
+  const photos=el('div',{className:'photos'},...s.photos.map((f,n)=>el('img',{src:url(f),alt:'Ноты, страница '+(n+1),onclick:()=>show(s,n)})));
+  const tracks=s.audio.map((f,n)=>{
+    const a=el('audio',{controls:true,src:url(f),preload:'metadata'});
+    let rate=1;
+    const sp=btn('Скорость 1×',()=>{rate=rate===1?.75:rate===.75?.5:1;a.playbackRate=a.defaultPlaybackRate=rate;sp.textContent='Скорость '+rate+'×'});
+    const lp=btn('Повтор: выкл',()=>{a.loop=!a.loop;lp.textContent='Повтор: '+(a.loop?'вкл':'выкл')});
+    const err=el('small');a.onerror=()=>err.textContent='Этот файл не воспроизводится. Обновите телефон или сохраните запись в mp3 или m4a.';
+    return el('div',{className:'item'},el('div',{textContent:f.name}),a,err,el('div',{className:'row'},sp,lp,remover(()=>{s.audio.splice(n,1);save(s);open(s)})));
+  });
+  app.append(btn('Назад к списку',home),field('title','Название'),field('author','Автор'),el('div',{className:'staff'}),
+    el('h2',{textContent:'Ноты и фото'}),photos,picker('Добавить фото','image/*',s,'photos'),
+    el('h2',{textContent:'Аудио'}),...tracks,picker('Добавить аудио','audio/*',s,'audio'),
+    el('h2',{textContent:'Заметки'}),notes,
+    el('div',{className:'row'},remover(()=>{songs=songs.filter(x=>x!==s);save(s,true);home()})));
+}
+
+function show(s,n){
+  const img=view.querySelector('img');let zoom=1,u;
+  const go=i=>{n=(i+s.photos.length)%s.photos.length;if(u)URL.revokeObjectURL(u);u=URL.createObjectURL(s.photos[n]);img.src=u};
+  const z=d=>{zoom=Math.min(3,Math.max(1,zoom+d));img.style.width=zoom*100+'%'};
+  const close=()=>{view.style.display='none';URL.revokeObjectURL(u)};
+  view.querySelector('.bar').replaceChildren(btn('‹',()=>go(n-1)),btn('›',()=>go(n+1)),btn('−',()=>z(-.5)),btn('+',()=>z(.5)),btn('Закрыть',close),remover(()=>{close();s.photos.splice(n,1);save(s);open(s)}));
+  z(0);go(n);view.style.display='block';view.scrollTo(0,0);
+}
+
+const $=id=>document.getElementById(id),GOAL=20;
+let log={};
+try{log=JSON.parse(localStorage.getItem('practice'))||{}}catch(e){}
+const day=ago=>{const d=new Date();d.setDate(d.getDate()-ago);return d};
+const secs=ago=>log[day(ago).toDateString()]||0;
+function progress(){
+  const box=$('week');if(!box)return;
+  let streak=0;for(let i=secs(0)>=60?0:1;secs(i)>=60;i++)streak++;
+  const bars=el('div',{className:'bars'});
+  for(let i=6;i>=0;i--){const fill=el('s');fill.style.height=Math.min(100,secs(i)/(GOAL*60)*100)+'%';bars.append(el('div',{},el('i',{},fill),day(i).toLocaleDateString('ru',{weekday:'short'})))}
+  box.replaceChildren(el('b',{textContent:'Сегодня '+Math.floor(secs(0)/60)+' из '+GOAL+' минут'}),el('div',{textContent:'Дней подряд: '+streak}),bars);
+}
+let last=0,tick=null;
+function count(){
+  const now=Date.now(),add=(now-last)/1000;last=now;
+  const k=day(0).toDateString();log[k]=(log[k]||0)+add;total+=add;
+  try{localStorage.setItem('practice',JSON.stringify(log))}catch(e){}
+  $('clock').textContent=String(Math.floor(total/60)).padStart(2,'0')+':'+String(Math.floor(total%60)).padStart(2,'0');
+}
+let total=0;
+$('go').onclick=()=>{
+  if(tick){clearInterval(tick);tick=null;count();progress();$('go').textContent='Продолжить'}
+  else{last=Date.now();tick=setInterval(count,1000);$('go').textContent='Пауза'}
+};
+let bpm=80,ac=null,beat=null,next=0;
+const tempo=d=>{bpm=Math.min(220,Math.max(40,bpm+d));$('bpm').textContent=bpm+' уд/мин'};
+$('minus').onclick=()=>tempo(-4);$('plus').onclick=()=>tempo(4);
+function schedule(){
+  if(next<ac.currentTime)next=ac.currentTime+.05;
+  while(next<ac.currentTime+.15){
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1000;
+    g.gain.setValueAtTime(.4,next);g.gain.exponentialRampToValueAtTime(.001,next+.05);
+    o.connect(g).connect(ac.destination);o.start(next);o.stop(next+.06);
+    setTimeout(()=>{$('dot').className='on';setTimeout(()=>$('dot').className='',100)},(next-ac.currentTime)*1000);
+    next+=60/bpm;
+  }
+}
+$('met').onclick=()=>{
+  if(beat){clearInterval(beat);beat=null;$('met').textContent='Метроном';return}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();next=0;
+  beat=setInterval(schedule,25);$('met').textContent='Стоп';
+};
+
+function fallback(){warn='Браузер не даёт сохранять файлы: всё исчезнет после закрытия страницы.';home()}
+try{
+  const r=indexedDB.open('notebook',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});
+  r.onerror=fallback;
+  r.onsuccess=()=>{db=r.result;const q=db.transaction('songs').objectStore('songs').getAll();q.onsuccess=()=>{songs=q.result.reverse();home()};q.onerror=fallback};
+}catch(e){fallback()}
+</script>
+</body>
+</html>
