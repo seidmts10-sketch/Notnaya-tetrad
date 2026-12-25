@@ -13,6 +13,9 @@ jobs:
         run: |
           mkdir -p a/app/src/main/java/app/notes a/app/src/main/assets
           cp index.html a/app/src/main/assets/
+          mkdir -p a/app/src/main/res/drawable
+          grep -o 'data:image/jpeg;base64,[A-Za-z0-9+/=]*' index.html | head -n 1 | cut -d, -f2 | base64 -d > a/app/src/main/res/drawable/icon.jpg
+          test -s a/app/src/main/res/drawable/icon.jpg
           cd a
           echo 'android.useAndroidX=true' > gradle.properties
           cat > settings.gradle <<'X'
@@ -32,7 +35,7 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'X'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="Нотная тетрадь" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <application android:icon="@drawable/icon" android:label="Нотная тетрадь" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|uiMode">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
               </activity>
