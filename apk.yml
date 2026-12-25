@@ -1,0 +1,88 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - name: Project
+        run: |
+          mkdir -p a/app/src/main/java/app/notes a/app/src/main/assets
+          cp index.html a/app/src/main/assets/
+          cd a
+          echo 'android.useAndroidX=true' > gradle.properties
+          cat > settings.gradle <<'X'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          X
+          cat > app/build.gradle <<'X'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+            namespace 'app.notes'
+            compileSdk 34
+            defaultConfig { applicationId 'app.notes'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
+          X
+          cat > app/src/main/AndroidManifest.xml <<'X'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="Нотная тетрадь" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+              <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|uiMode">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          X
+          cat > app/src/main/java/app/notes/Main.java <<'X'
+          package app.notes;
+          import android.app.Activity;
+          import android.content.*;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import androidx.webkit.WebViewAssetLoader;
+          public class Main extends Activity {
+            WebView web; ValueCallback<Uri[]> pick;
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              web = new WebView(this); setContentView(web);
+              web.getSettings().setJavaScriptEnabled(true);
+              web.getSettings().setDomStorageEnabled(true);
+              final WebViewAssetLoader l = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+              web.setWebViewClient(new WebViewClient() {
+                public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return l.shouldInterceptRequest(r.getUrl()); }
+              });
+              web.setWebChromeClient(new WebChromeClient() {
+                public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                  if (pick != null) pick.onReceiveValue(null);
+                  pick = cb;
+                  Intent i = p.createIntent().putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                  try { startActivityForResult(i, 1); } catch (Exception e) { pick = null; return false; }
+                  return true;
+                }
+              });
+              web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+            }
+            protected void onActivityResult(int q, int res, Intent d) {
+              if (pick == null) return;
+              Uri[] out = null;
+              if (res == RESULT_OK && d != null) {
+                ClipData c = d.getClipData();
+                if (c != null) { out = new Uri[c.getItemCount()]; for (int i = 0; i < out.length; i++) out[i] = c.getItemAt(i).getUri(); }
+                else if (d.getData() != null) out = new Uri[]{ d.getData() };
+              }
+              pick.onReceiveValue(out); pick = null;
+            }
+            public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+          }
+          X
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: {name: apk, path: a/app/build/outputs/apk/debug/app-debug.apk}
