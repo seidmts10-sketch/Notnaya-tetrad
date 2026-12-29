@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -90,3 +92,9 @@ jobs:
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: a/app/build/outputs/apk/debug/app-debug.apk}
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp a/app/build/outputs/apk/debug/app-debug.apk notnaya-tetrad.apk
+          gh release create "v${{ github.run_number }}-${{ github.run_attempt }}" notnaya-tetrad.apk --target "${{ github.sha }}" --title "Нотная тетрадь ${{ github.run_number }}" --notes "APK для Android" --latest
